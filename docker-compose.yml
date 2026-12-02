@@ -1,0 +1,30 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Dev_Strong_Password123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ecommerce-sql:/var/opt/mssql
+
+  api:
+    build:
+      context: ./backend/Ecommerce.Api
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__SqlServer: "Server=sqlserver,1433;Database=Ecommerce;User Id=sa;Password=Dev_Strong_Password123!;TrustServerCertificate=True"
+      Jwt__Issuer: Ecommerce.Api
+      Jwt__Audience: Ecommerce.Web
+      Jwt__SigningKey: development-only-signing-key-change-before-deployment-123456
+      Cors__AllowedOrigins__0: http://localhost:3000
+    ports:
+      - "5065:8080"
+    depends_on:
+      - sqlserver
+
+volumes:
+  ecommerce-sql:
